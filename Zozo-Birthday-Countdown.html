@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>عداد عيد ميلاد زوزو</title>
+<style>[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;800&display=swap">
+<style>
+/* Layout: one centred column, a big four-unit counter, then a thin year-progress line. Single deliberate night look. */
+:root{
+  --night:#141233;
+  --sky:#241f52;
+  --paper:#f6efe2;
+  --lav:#bcaee6;
+  --gold:#f3c05b;
+  --plum:#6f5b93;
+  --display:"Aref Ruqaa","Amiri","Traditional Arabic",serif;
+  --body:"Tajawal",system-ui,Tahoma,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;background:radial-gradient(ellipse at 50% 0%,var(--sky),var(--night) 70%) var(--night);
+  color:var(--paper);font-family:var(--body);line-height:1.7;
+  padding-block:40px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;justify-content:center;
+}
+main{width:100%;max-width:560px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px;min-width:0}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(1.9rem,8vw,3rem);line-height:1.5;margin:0;text-wrap:balance}
+.date{color:var(--lav);margin:0}
+.big{display:flex;flex-direction:column;align-items:center;line-height:1}
+.big b{font:800 clamp(4.5rem,26vw,8rem)/1 var(--body);font-variant-numeric:tabular-nums;color:var(--gold)}
+.big span{font-family:var(--display);font-size:1.4rem;color:var(--lav);margin-top:6px}
+.units{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;direction:ltr}
+.unit{background:var(--paper);color:var(--night);border-radius:14px;padding:12px 4px 8px;min-width:0}
+.unit b{display:block;font:800 clamp(1.7rem,9vw,2.6rem)/1.2 var(--body);font-variant-numeric:tabular-nums}
+.unit small{display:block;font-size:.7rem;letter-spacing:.1em;color:var(--plum)}
+.year{width:100%;display:flex;flex-direction:column;gap:8px}
+.bar{height:8px;border-radius:8px;background:#ffffff1f;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lav),var(--gold));border-radius:8px;transition:width 1s ease}
+.year p{margin:0;font-size:.9rem;color:var(--lav)}
+.done{font-family:var(--display);font-size:clamp(2rem,9vw,3.2rem);color:var(--gold);margin:0}
+.note{font-size:.8rem;color:#bcaee6aa;margin:0}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+</head>
+<body>
+<main dir="rtl" lang="ar">
+  <h1>باقي على عيد ميلاد زوزو</h1>
+  <p class="date">8 ديسمبر 2027، الساعة 12 بالليل بتوقيت القاهرة</p>
+
+  <div class="big" id="bigWrap"><b id="bigDays">---</b><span>يوم</span></div>
+
+  <div class="units" role="timer" aria-live="off">
+    <div class="unit"><b id="d">--</b><small>DAYS</small></div>
+    <div class="unit"><b id="h">--</b><small>HOURS</small></div>
+    <div class="unit"><b id="m">--</b><small>MINUTES</small></div>
+    <div class="unit"><b id="s">--</b><small>SECONDS</small></div>
+  </div>
+
+  <div class="year">
+    <div class="bar" role="progressbar" aria-label="اللي عدّى من السنة" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="fill"></i></div>
+    <p id="pct"></p>
+  </div>
+
+  <p class="done" id="done" hidden>كل سنة وزوزو طيبة 🎂</p>
+  <p class="note">الحساب بتوقيت القاهرة مهما كان توقيت جهازك.</p>
+</main>
+
+<script>
+// 8 Dec 2027 00:00 Cairo (UTC+2 in winter) = 7 Dec 2027 22:00 UTC
+const TARGET = Date.UTC(2027, 11, 7, 22, 0, 0);
+const START  = Date.UTC(2026, 11, 7, 22, 0, 0); // last birthday, same moment a year earlier
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+
+function tick() {
+  const left = Math.max(0, TARGET - Date.now());
+  const s = Math.floor(left / 1000);
+  const days = Math.floor(s / 86400);
+  $("bigDays").textContent = days;
+  $("d").textContent = pad(days);
+  $("h").textContent = pad(Math.floor(s / 3600) % 24);
+  $("m").textContent = pad(Math.floor(s / 60) % 60);
+  $("s").textContent = pad(s % 60);
+
+  const pct = Math.min(100, Math.max(0, (Date.now() - START) / (TARGET - START) * 100));
+  $("fill").style.width = pct.toFixed(1) + "%";
+  $("bar").setAttribute("aria-valuenow", Math.round(pct));
+  $("pct").textContent = "عدّى " + Math.round(pct) + "% من السنة من آخر عيد ميلاد";
+
+  if (!left) {
+    $("done").hidden = false;
+    $("bigWrap").hidden = true;
+    clearInterval(timer);
+  }
+}
+const timer = setInterval(tick, 1000);
+tick();
+document.addEventListener("visibilitychange", tick);
+</script>
+</body>
+</html>
